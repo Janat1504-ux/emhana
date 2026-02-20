@@ -1,0 +1,385 @@
+<!DOCTYPE html>
+<html lang="kk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MedKZ Connect Pro - Медициналық Экожүйе</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;600;800&display=swap');
+        body { font-family: 'Plus Jakarta Sans', sans-serif; background: #f8fafc; scroll-behavior: smooth; }
+        .page-section { display: none; animation: fadeIn 0.4s ease; }
+        .active-section { display: block; }
+        @keyframes fadeIn { from { opacity: 0; transform: scale(0.98); } to { opacity: 1; transform: scale(1); } }
+        .glass { background: rgba(255, 255, 255, 0.95); backdrop-filter: blur(10px); }
+        .doctor-card:hover { transform: translateY(-5px); border-color: #3b82f6; }
+        .cart-sidebar { transition: transform 0.3s ease; }
+    </style>
+</head>
+<body class="text-slate-900">
+
+    <nav class="sticky top-0 z-[100] glass border-b border-slate-200 px-6 py-4 flex justify-between items-center">
+        <div class="flex items-center gap-3 cursor-pointer" onclick="showSection('home')">
+            <div class="bg-blue-600 p-2 rounded-xl text-white shadow-lg shadow-blue-200"><i data-lucide="shield-check"></i></div>
+            <h1 class="text-2xl font-black text-blue-900 tracking-tighter">MedKZ<span class="text-blue-500">Connect</span></h1>
+        </div>
+        
+        <div class="hidden lg:flex gap-8 font-bold text-slate-600 uppercase text-xs tracking-widest">
+            <button onclick="showSection('doctors')" class="hover:text-blue-600">Дәрігерлер</button>
+            <button onclick="showSection('ai')" class="hover:text-blue-600">AI Диагноз</button>
+            <button onclick="showSection('pharmacy')" class="hover:text-blue-600">Дәріхана</button>
+        </div>
+
+        <div class="flex items-center gap-4">
+            <button onclick="toggleCart()" class="relative p-2 bg-slate-100 rounded-full hover:bg-blue-50 transition">
+                <i data-lucide="shopping-basket" class="text-slate-700"></i>
+                <span id="cart-count" class="absolute -top-1 -right-1 bg-red-500 text-white text-[10px] rounded-full h-5 w-5 flex items-center justify-center font-bold border-2 border-white">0</span>
+            </button>
+            <button onclick="showSection('register')" class="bg-blue-600 text-white px-5 py-2.5 rounded-xl font-bold hover:bg-blue-700 shadow-md transition">Кіру</button>
+        </div>
+    </nav>
+
+    <div id="cart-sidebar" class="fixed top-0 right-0 h-full w-full md:w-[400px] bg-white z-[110] shadow-2xl translate-x-full cart-sidebar border-l border-slate-200 p-6 flex flex-col">
+        <div class="flex justify-between items-center mb-6 border-b pb-4">
+            <h2 class="text-2xl font-bold flex items-center gap-2"><i data-lucide="shopping-cart"></i> Себет</h2>
+            <button onclick="toggleCart()" class="p-2 hover:bg-slate-100 rounded-full"><i data-lucide="x"></i></button>
+        </div>
+        <div id="cart-items" class="flex-1 overflow-y-auto space-y-4 pr-2">
+            <p id="empty-cart-msg" class="text-slate-400 text-center mt-10">Себет бос...</p>
+        </div>
+        <div class="border-t pt-6 mt-4">
+            <div class="flex justify-between text-xl font-bold mb-6 text-blue-900">
+                <span>Жалпы сома:</span>
+                <span id="total-price">0 ₸</span>
+            </div>
+            <button onclick="showSection('checkout'); toggleCart()" class="w-full bg-blue-600 text-white py-4 rounded-2xl font-bold text-lg hover:bg-blue-700 transition">Тапсырыс беру</button>
+        </div>
+    </div>
+
+    <main class="max-w-7xl mx-auto p-6 lg:p-12">
+        
+        <section id="home" class="page-section active-section">
+            <div class="text-center py-16">
+                <h2 class="text-5xl md:text-7xl font-black mb-8 leading-tight text-slate-900">Болашақтың <span class="text-blue-600 italic">цифрлы</span> емханасы</h2>
+                <p class="text-slate-500 text-xl max-w-2xl mx-auto mb-12 italic">100-ден астам дәрігер мен 5000-нан астам дәрі-дәрмек бір батырма қашықтығында.</p>
+                <div class="flex flex-wrap justify-center gap-4">
+                    <button onclick="showSection('doctors')" class="bg-blue-600 text-white px-10 py-5 rounded-[2rem] font-black text-xl shadow-xl shadow-blue-200 hover:scale-105 transition-all">Дәрігерге жазылу</button>
+                    <button onclick="showSection('ai')" class="bg-white border-2 border-slate-200 px-10 py-5 rounded-[2rem] font-black text-xl hover:bg-slate-50 transition-all">AI Тексеру</button>
+                </div>
+            </div>
+        </section>
+
+        <section id="register" class="page-section py-10">
+            <div class="max-w-md mx-auto bg-white p-10 rounded-[3rem] shadow-2xl border border-slate-50">
+                <h2 class="text-3xl font-bold mb-8 text-center text-blue-900 tracking-tight">Порталға кіру</h2>
+                <div class="space-y-4">
+                    <input type="text" id="reg-name" placeholder="Аты-жөніңіз" class="w-full p-4 bg-slate-50 rounded-2xl border-none ring-1 ring-slate-200 focus:ring-2 ring-blue-500 outline-none">
+                    <input type="number" placeholder="ИИН (12 таңба)" class="w-full p-4 bg-slate-50 rounded-2xl ring-1 ring-slate-200">
+                    <input type="email" placeholder="Электронды почта" class="w-full p-4 bg-slate-50 rounded-2xl ring-1 ring-slate-200">
+                    <input type="password" placeholder="Құпия сөз" class="w-full p-4 bg-slate-50 rounded-2xl ring-1 ring-slate-200">
+                    <button onclick="handleRegister()" class="w-full bg-blue-600 text-white p-5 rounded-2xl font-bold text-lg mt-6 shadow-lg shadow-blue-100">Тіркелуді аяқтау</button>
+                </div>
+            </div>
+        </section>
+
+        <section id="doctors" class="page-section py-10">
+            <h2 class="text-4xl font-black mb-10 border-l-8 border-blue-600 pl-6">Үздік мамандар</h2>
+            <div id="doctors-list" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-2 gap-8">
+                </div>
+        </section>
+
+        <section id="ai" class="page-section py-10">
+            <div class="bg-slate-900 rounded-[3rem] p-12 text-white relative overflow-hidden">
+                <div class="absolute top-0 right-0 w-64 h-64 bg-blue-600 rounded-full blur-[120px] opacity-30"></div>
+                <div class="relative z-10 text-center">
+                    <h2 class="text-4xl font-black mb-6">AI Медициналық Сараптама</h2>
+                    <p class="text-slate-400 mb-10 max-w-xl mx-auto italic">Симптомдарды енгізіңіз, AI сізге диагноз қойып, тиісті дәрігерге бағыт береді.</p>
+                    <textarea id="ai-input" placeholder="Мысалы: Басымның сол жағы қатты ауырып, лоқсу пайда болды..." class="w-full max-w-2xl p-6 rounded-3xl text-slate-900 h-44 outline-none border-4 border-blue-500/20 focus:border-blue-500 transition-all"></textarea>
+                    <br>
+                    <button onclick="analyzeAI()" class="mt-8 bg-blue-600 hover:bg-blue-500 px-12 py-5 rounded-2xl font-black text-xl shadow-xl shadow-blue-900/50">Талдау жасау</button>
+                    <div id="ai-result" class="mt-10 p-8 bg-white/5 rounded-3xl hidden border border-white/10 text-left max-w-2xl mx-auto">
+                        <p id="ai-text" class="text-lg leading-relaxed italic text-blue-200"></p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="pharmacy" class="page-section py-10">
+            <h2 class="text-4xl font-black mb-10 border-l-8 border-green-500 pl-6">Онлайн Дәріхана</h2>
+            <div id="products-list" class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-6">
+                </div>
+        </section>
+
+        <section id="checkout" class="page-section py-10">
+            <h2 class="text-3xl font-black mb-8 italic text-center">Тапсырысты рәсімдеу</h2>
+            <div class="max-w-4xl mx-auto grid grid-cols-1 md:grid-cols-2 gap-10">
+                <div class="bg-white p-8 rounded-[2.5rem] shadow-lg border border-slate-100">
+                    <h3 class="text-xl font-bold mb-6 flex items-center gap-2"><i data-lucide="map-pin" class="text-blue-600"></i> Жеткізу мекен-жайы</h3>
+                    <input type="text" placeholder="Қала, аудан" class="w-full p-4 bg-slate-50 rounded-xl mb-3 border">
+                    <input type="text" placeholder="Көше, үй, пәтер" class="w-full p-4 bg-slate-50 rounded-xl mb-3 border">
+                    <h3 class="text-xl font-bold mb-6 mt-8 flex items-center gap-2"><i data-lucide="credit-card" class="text-blue-600"></i> Төлем жасау</h3>
+                    <div class="space-y-3">
+                        <input type="text" placeholder="Карта нөмірі (0000 0000 0000 0000)" class="w-full p-4 bg-slate-50 rounded-xl border">
+                        <div class="flex gap-3">
+                            <input type="text" placeholder="ММ/ЖЖ" class="w-1/2 p-4 bg-slate-50 rounded-xl border">
+                            <input type="text" placeholder="CVV" class="w-1/2 p-4 bg-slate-50 rounded-xl border">
+                        </div>
+                    </div>
+                </div>
+                <div class="bg-blue-900 p-8 rounded-[2.5rem] text-white flex flex-col justify-between shadow-2xl">
+                    <div>
+                        <h3 class="text-2xl font-bold mb-6">Жиынтық</h3>
+                        <div id="checkout-summary" class="space-y-4 opacity-80 mb-10">
+                            </div>
+                    </div>
+                    <div class="border-t border-white/10 pt-6">
+                        <div class="flex justify-between text-2xl font-black mb-6">
+                            <span>Төленетіні:</span>
+                            <span id="final-total">0 ₸</span>
+                        </div>
+                        <button onclick="confirmOrder()" class="w-full bg-green-500 hover:bg-green-400 text-slate-900 py-5 rounded-2xl font-black text-xl transition">Төлеуді растау</button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <div id="booking-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-[200] hidden items-center justify-center p-4">
+        <div class="bg-white w-full max-w-lg rounded-[2.5rem] p-8 shadow-2xl">
+            <h2 class="text-2xl font-bold mb-2">Қабылдауға жазылу</h2>
+            <p id="book-doc-name" class="text-blue-600 font-bold mb-6 italic"></p>
+            <div class="grid grid-cols-2 gap-4 mb-6">
+                <div>
+                    <label class="block text-sm font-bold mb-2">Күнді таңдаңыз:</label>
+                    <input type="date" class="w-full p-3 bg-slate-100 rounded-xl border-none">
+                </div>
+                <div>
+                    <label class="block text-sm font-bold mb-2">Уақытты таңдаңыз:</label>
+                    <select class="w-full p-3 bg-slate-100 rounded-xl border-none">
+                        <option>09:00</option><option>10:00</option><option>11:00</option>
+                        <option>14:00</option><option>15:00</option><option>16:00</option>
+                    </select>
+                </div>
+            </div>
+            <div class="flex gap-4">
+                <button onclick="closeModal('booking-modal')" class="flex-1 p-4 rounded-2xl bg-slate-100 font-bold">Бас тарту</button>
+                <button onclick="alert('Сіз сәтті жазылдыңыз! SMS хабарлама жіберілді.'); closeModal('booking-modal')" class="flex-1 p-4 rounded-2xl bg-blue-600 text-white font-bold">Брондау</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="chat-modal" class="fixed bottom-6 right-6 w-full max-w-[350px] z-[200] hidden">
+        <div class="bg-white rounded-[2rem] shadow-2xl border border-slate-200 overflow-hidden flex flex-col h-[450px]">
+            <div class="bg-blue-600 p-4 text-white flex justify-between items-center">
+                <span id="chat-doc-name" class="font-bold font-sm">Дәрігермен чат</span>
+                <button onclick="closeModal('chat-modal')"><i data-lucide="x" class="w-5 h-5"></i></button>
+            </div>
+            <div class="flex-1 p-4 bg-slate-50 overflow-y-auto italic text-slate-400 text-sm" id="chat-messages">
+                Сәлеметсіз бе! Маманға сұрағыңызды қалдырыңыз...
+            </div>
+            <div class="p-4 border-t flex gap-2">
+                <input type="text" id="chat-input" placeholder="Хат жазу..." class="flex-1 p-2 bg-slate-100 rounded-lg outline-none text-sm">
+                <button onclick="sendMessage()" class="bg-blue-600 text-white p-2 rounded-lg"><i data-lucide="send" class="w-4 h-4"></i></button>
+            </div>
+        </div>
+    </div>
+	
+
+    <script>
+        // 1. ДЕРЕКТЕР ҚОРЫ
+        const doctors = [
+            { id: 1, name: "Әлия Омарова", role: "Невролог", price: 12000, img: "https://images.unsplash.com/photo-1559839734-2b71ea197ec2?auto=format&fit=crop&q=80&w=200", clinic: "Medical Park", exp: "15 жыл" },
+            { id: 2, name: "Бауыржан Самат", role: "Гастроэнтеролог", price: 10000, img: "https://images.unsplash.com/photo-1612349317150-e413f6a5b16d?auto=format&fit=crop&q=80&w=200", clinic: "Invivo", exp: "10 жыл" },
+            { id: 3, name: "Мадина Ахметова", role: "Педиатр", price: 8000, img: "https://images.unsplash.com/photo-1594824476967-48c8b964273f?auto=format&fit=crop&q=80&w=200", clinic: "Densaulyk Centre", exp: "12 жыл" },
+            { id: 4, name: "Серік Ибраев", role: "Хирург", price: 15000, img: "https://images.unsplash.com/photo-1622253692010-333f2da6031d?auto=format&fit=crop&q=80&w=200", clinic: "Ұлттық Ғылыми Орталық", exp: "20 жыл" },
+            { id: 5, name: "Гүлнәр Сәдуақас", role: "Кардиолог", price: 14000, img: "https://images.unsplash.com/photo-1527613426441-4da17471b66d?auto=format&fit=crop&q=80&w=200", clinic: "Sunkar", exp: "18 жыл" },
+            { id: 6, name: "Тимур Әлиев", role: "Уролог", price: 13000, img: "https://images.unsplash.com/photo-1537368910025-700350fe46c7?auto=format&fit=crop&q=80&w=200", clinic: "Privat Clinic", exp: "14 жыл" },
+            { id: 7, name: "Айжан Болат", role: "Окулист", price: 8500, img: "https://images.unsplash.com/photo-1591604466107-ec97de577aff?auto=format&fit=crop&q=80&w=200", clinic: "Koz Janary", exp: "6 жыл" },
+        ];
+
+        const products = [
+            { id: 101, name: "Терафлю Extra", price: 2800, img: "https://cdn-icons-png.flaticon.com/512/822/822143.png" },
+            { id: 102, name: "Магне В6", price: 3400, img: "https://cdn-icons-png.flaticon.com/512/822/822143.png" },
+            { id: 103, name: "Креон 10000", price: 4200, img: "https://cdn-icons-png.flaticon.com/512/822/822143.png" },
+            { id: 104, name: "Нурофен Балалар", price: 1900, img: "https://cdn-icons-png.flaticon.com/512/822/822143.png" },
+            { id: 105, name: "Азитромицин", price: 1500, img: "https://cdn-icons-png.flaticon.com/512/822/822143.png" },
+            { id: 106, name: "Витамин C 1000", price: 2100, img: "https://cdn-icons-png.flaticon.com/512/822/822143.png" },
+            { id: 107, name: "Эссенциале Форте", price: 5800, img: "https://cdn-icons-png.flaticon.com/512/822/822143.png" },
+            { id: 108, name: "Но-Шпа", price: 1200, img: "https://cdn-icons-png.flaticon.com/512/822/822143.png" },
+            { id: 109, name: "Пантенол Спрей", price: 2500, img: "https://cdn-icons-png.flaticon.com/512/822/822143.png" },
+            { id: 110, name: "Линекс Форте", price: 4700, img: "https://cdn-icons-png.flaticon.com/512/822/822143.png" }
+        ];
+
+        let cart = [];
+
+        // 2. ФУНКЦИЯЛАР
+        function showSection(id) {
+            document.querySelectorAll('.page-section').forEach(s => s.classList.remove('active-section'));
+            document.getElementById(id).classList.add('active-section');
+            window.scrollTo(0,0);
+            if(id === 'checkout') updateCheckoutSummary();
+        }
+
+        function renderDoctors() {
+            const list = document.getElementById('doctors-list');
+            list.innerHTML = doctors.map(doc => `
+                <div class="bg-white p-6 rounded-[2.5rem] shadow-sm border border-slate-100 doctor-card transition-all flex flex-col sm:flex-row gap-6">
+                    <img src="${doc.img}" class="w-32 h-32 rounded-2xl object-cover shadow-md">
+                    <div class="flex-1">
+                        <div class="flex justify-between items-start">
+                            <h3 class="text-2xl font-bold text-slate-900">${doc.name}</h3>
+                            <span class="text-blue-600 font-bold bg-blue-50 px-3 py-1 rounded-lg text-sm">${doc.price} ₸</span>
+                        </div>
+                        <p class="text-blue-600 font-bold mb-1">${doc.role} • ${doc.exp}</p>
+                        <p class="text-slate-400 text-sm mb-4 italic"><i data-lucide="map-pin" class="inline w-3"></i> ${doc.clinic}</p>
+                        <div class="flex gap-2">
+                            <button onclick="openChat('${doc.name}')" class="flex-1 bg-slate-900 text-white p-3 rounded-xl font-bold text-sm">Чат</button>
+                            <button onclick="openBooking('${doc.name}')" class="flex-1 bg-blue-600 text-white p-3 rounded-xl font-bold text-sm shadow-lg shadow-blue-100">Жазылу</button>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+            lucide.createIcons();
+        }
+
+        function renderPharmacy() {
+            const list = document.getElementById('products-list');
+            list.innerHTML = products.map(prod => `
+                <div class="bg-white p-5 rounded-[2rem] shadow-sm border border-slate-100 hover:border-green-400 transition">
+                    <img src="${prod.img}" class="w-20 h-20 mx-auto mb-4 opacity-70">
+                    <h4 class="font-bold text-slate-800 text-sm h-10 overflow-hidden text-center">${prod.name}</h4>
+                    <div class="flex justify-between items-center mt-4">
+                        <span class="font-black text-blue-900 text-sm">${prod.price} ₸</span>
+                        <button onclick="addToCart(${prod.id})" class="bg-green-500 text-white p-2 rounded-lg"><i data-lucide="plus" class="w-4 h-4"></i></button>
+                    </div>
+                </div>
+            `).join('');
+            lucide.createIcons();
+        }
+
+        // СЕБЕТ ЖҰМЫСЫ
+        function toggleCart() {
+            const sb = document.getElementById('cart-sidebar');
+            sb.classList.toggle('translate-x-full');
+        }
+
+        function addToCart(id) {
+            const prod = products.find(p => p.id === id);
+            cart.push(prod);
+            updateCartUI();
+            alert(`${prod.name} себетке қосылды!`);
+        }
+
+        function updateCartUI() {
+            const container = document.getElementById('cart-items');
+            const count = document.getElementById('cart-count');
+            const total = document.getElementById('total-price');
+            const emptyMsg = document.getElementById('empty-cart-msg');
+
+            count.innerText = cart.length;
+            if(cart.length === 0) {
+                emptyMsg.style.display = 'block';
+                container.innerHTML = '';
+            } else {
+                emptyMsg.style.display = 'none';
+                container.innerHTML = cart.map((item, index) => `
+                    <div class="flex items-center gap-4 bg-slate-50 p-4 rounded-2xl">
+                        <div class="bg-white p-2 rounded-xl border"><i data-lucide="pill" class="text-blue-600"></i></div>
+                        <div class="flex-1">
+                            <p class="font-bold text-sm">${item.name}</p>
+                            <p class="text-blue-600 font-bold text-xs">${item.price} ₸</p>
+                        </div>
+                        <button onclick="removeFromCart(${index})" class="text-red-400"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
+                    </div>
+                `).join('');
+            }
+            const sum = cart.reduce((acc, curr) => acc + curr.price, 0);
+            total.innerText = sum + " ₸";
+            lucide.createIcons();
+        }
+
+        function removeFromCart(index) {
+            cart.splice(index, 1);
+            updateCartUI();
+        }
+
+        function updateCheckoutSummary() {
+            const summary = document.getElementById('checkout-summary');
+            const finalTotal = document.getElementById('final-total');
+            const sum = cart.reduce((acc, curr) => acc + curr.price, 0);
+            
+            summary.innerHTML = cart.map(item => `
+                <div class="flex justify-between text-sm">
+                    <span>${item.name}</span>
+                    <span>${item.price} ₸</span>
+                </div>
+            `).join('');
+            finalTotal.innerText = sum + " ₸";
+        }
+
+        // МОДАЛЬДЕР
+        function openBooking(name) {
+            document.getElementById('book-doc-name').innerText = name;
+            document.getElementById('booking-modal').style.display = 'flex';
+        }
+
+        function openChat(name) {
+            document.getElementById('chat-doc-name').innerText = name + " (Online)";
+            document.getElementById('chat-modal').style.display = 'block';
+        }
+
+        function closeModal(id) {
+            document.getElementById(id).style.display = 'none';
+        }
+
+        function sendMessage() {
+            const inp = document.getElementById('chat-input');
+            const msgBox = document.getElementById('chat-messages');
+            if(inp.value) {
+                msgBox.innerHTML += `<div class="bg-blue-100 p-2 rounded-xl mb-2 text-right text-slate-900 ml-10"><b>Сіз:</b> ${inp.value}</div>`;
+                inp.value = '';
+                setTimeout(() => {
+                    msgBox.innerHTML += `<div class="bg-white p-2 rounded-xl mb-2 text-left border text-slate-600 mr-10 italic">Дәрігер жауап беруде...</div>`;
+                }, 1000);
+            }
+        }
+
+        function analyzeAI() {
+            const text = document.getElementById('ai-input').value;
+            const res = document.getElementById('ai-result');
+            const resText = document.getElementById('ai-text');
+            if(!text) return alert("Шағымыңызды жазыңыз!");
+            
+            res.classList.remove('hidden');
+            resText.innerText = "Талдау жүргізілуде...";
+            
+            setTimeout(() => {
+                resText.innerText = "AI нәтижесі: Сіздегі белгілер маусымдық инфекцияға ұқсайды. Сұйықтықты көп ішуді және Терапевт маманына (Др. Мадина) қаралуды ұсынамыз. Қажетті дәрілер: Витамин С, Терафлю.";
+            }, 1500);
+        }
+
+        function confirmOrder() {
+            if(cart.length === 0) return alert("Себет бос!");
+            alert("Тапсырыс қабылданды! Төлем сәтті өтті. Трек-код: KZ-009988. Курьер 30 минутта жетеді.");
+            cart = [];
+            updateCartUI();
+            showSection('home');
+        }
+
+        function handleRegister() {
+            const name = document.getElementById('reg-name').value;
+            if(name) {
+                alert(`Қош келдіңіз, ${name}! Тіркелу сәтті аяқталды.`);
+                showSection('home');
+            }
+        }
+
+        // ІСКЕ ҚОСУ
+        renderDoctors();
+        renderPharmacy();
+        lucide.createIcons();
+    </script>
+</body>
+</html>
